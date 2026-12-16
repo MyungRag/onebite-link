@@ -17,14 +17,14 @@ export default function SidebarItem({ label, href, icon }: SidebarItemProps) {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-        active
-          ? "bg-zinc-900 font-semibold text-white"
-          : "text-zinc-700 hover:bg-zinc-200"
-      }`}
+      className="nav-item flex w-full items-center gap-2 rounded-[6px] px-3 py-1.5 text-left text-sm text-[var(--text)]"
     >
-      {icon && <span aria-hidden="true">{icon}</span>}
-      {label}
+      {icon && (
+        <span aria-hidden="true" className="w-5 text-center">
+          {icon}
+        </span>
+      )}
+      <span className="truncate">{label}</span>
     </Link>
   );
 }

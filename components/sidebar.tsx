@@ -7,14 +7,12 @@ type SidebarProps = {
 
 export default function Sidebar({ folders }: SidebarProps) {
   return (
-    <aside className="w-56 shrink-0 border-r border-zinc-200 bg-zinc-50 p-4">
-      <nav className="flex flex-col gap-4">
-        <SidebarItem label="All" href="/" />
+    <aside className="w-60 shrink-0 border-r border-[var(--border)] bg-[var(--bg)] px-2 py-4">
+      <nav className="sticky top-16 flex flex-col gap-6">
+        <SidebarItem label="All" href="/" icon="🗂️" />
         <div className="flex flex-col gap-1">
-          <h2 className="px-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            폴더
-          </h2>
-          <ul className="flex flex-col gap-1">
+          <h2 className="px-3 text-xs font-semibold text-[var(--text-sub)]">폴더</h2>
+          <ul className="flex flex-col gap-0.5">
             {folders.map((folder) => (
               <li key={folder.id}>
                 <SidebarItem

@@ -8,10 +8,12 @@ type LinkSectionProps = {
 
 export default function LinkSection({ title, bookmarks }: LinkSectionProps) {
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex items-baseline gap-2">
-        <h1 className="text-2xl font-bold text-zinc-900">{title}</h1>
-        <span className="text-sm text-zinc-500">{bookmarks.length}개의 링크</span>
+    <section className="flex flex-col gap-8">
+      <div className="flex items-center gap-3">
+        <h1 className="text-[30px] font-bold leading-[1.2] text-[var(--text)]">{title}</h1>
+        <span className="rounded-[4px] bg-[var(--hover-bg)] px-2 py-0.5 text-[13px] text-[var(--text)]">
+          {bookmarks.length}개
+        </span>
       </div>
       <LinkGrid bookmarks={bookmarks} />
     </section>

@@ -13,7 +13,7 @@ export default function FolderSelect({ id, name, folders }: FolderSelectProps) {
       name={name}
       required
       defaultValue=""
-      className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
+      className="input-field select-field rounded-[6px] px-3 py-2 text-base"
     >
       <option value="" disabled>
         폴더를 선택하세요

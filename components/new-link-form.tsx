@@ -9,7 +9,7 @@ type NewLinkFormProps = {
 
 export default function NewLinkForm({ folders }: NewLinkFormProps) {
   return (
-    <form className="flex max-w-xl flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-6">
+    <form className="flex flex-col gap-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-6">
       <FormField label="링크" htmlFor="url">
         <UrlInput id="url" name="url" />
       </FormField>
@@ -18,7 +18,7 @@ export default function NewLinkForm({ folders }: NewLinkFormProps) {
       </FormField>
       <button
         type="submit"
-        className="self-end rounded-lg bg-zinc-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+        className="btn-primary mt-2 self-end rounded-[6px] px-4 py-2 text-sm font-medium"
       >
         저장
       </button>
