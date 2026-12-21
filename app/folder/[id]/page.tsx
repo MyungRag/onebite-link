@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import LinkSection from "@/components/link-section";
 import FolderSection from "@/components/folder-section";
 import { folders, getBookmarksByFolder, getFolder } from "@/lib/mock-data";
 
@@ -28,8 +27,10 @@ export default async function FolderPage({ params }: PageProps<"/folder/[id]">) 
   }
 
   return (
-    <FolderSection id={folder.id}>
-      <LinkSection title={folder.name} bookmarks={getBookmarksByFolder(folder.id)} />
-    </FolderSection>
+    <FolderSection
+      id={folder.id}
+      initialName={folder.name}
+      bookmarks={getBookmarksByFolder(folder.id)}
+    />
   );
 }

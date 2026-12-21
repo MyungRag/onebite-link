@@ -1,19 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { deleteFolder, useFolders } from "@/lib/local-folders";
+import { deleteFolder, renameFolder, useFolders } from "@/lib/local-folders";
 import type { Folder } from "@/lib/types";
 import DeleteFolderDialog from "./delete-folder-dialog";
+import FolderActions, { type FolderAction } from "./folder-actions";
+import FolderNameDialog from "./folder-name-dialog";
 import SidebarItem from "./sidebar-item";
 
 type SidebarProps = {
   folders: Folder[];
 };
 
+type PendingAction = {
+  id: number | string;
+  type: FolderAction;
+};
+
 export default function Sidebar({ folders }: SidebarProps) {
   const availableFolders = useFolders(folders);
-  const [pendingId, setPendingId] = useState<number | string | null>(null);
-  const pendingFolder = availableFolders.find((folder) => folder.id === pendingId);
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const pendingFolder = availableFolders.find((folder) => folder.id === pending?.id);
 
   return (
     <aside className="w-60 shrink-0 border-r border-[var(--border)] bg-[var(--bg)] px-2 py-4">
@@ -29,38 +36,27 @@ export default function Sidebar({ folders }: SidebarProps) {
                   href={`/folder/${folder.id}`}
                   icon="📁"
                 />
-                <button
-                  type="button"
-                  aria-label={`${folder.name} 폴더 삭제`}
-                  aria-haspopup="dialog"
-                  title="폴더 삭제"
-                  onClick={() => setPendingId(folder.id)}
-                  className="folder-delete absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px]"
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7" />
-                  </svg>
-                </button>
+                <FolderActions
+                  name={folder.name}
+                  onAction={(type) => setPending({ id: folder.id, type })}
+                />
               </li>
             ))}
           </ul>
         </div>
       </nav>
-      {pendingFolder && (
+      {pendingFolder && pending?.type === "edit" && (
+        <FolderNameDialog
+          initialName={pendingFolder.name}
+          onSave={(name) => renameFolder(pendingFolder.id, name)}
+          onClose={() => setPending(null)}
+        />
+      )}
+      {pendingFolder && pending?.type === "delete" && (
         <DeleteFolderDialog
           name={pendingFolder.name}
           onConfirm={() => deleteFolder(pendingFolder.id)}
-          onClose={() => setPendingId(null)}
+          onClose={() => setPending(null)}
         />
       )}
     </aside>

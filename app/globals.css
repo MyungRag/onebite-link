@@ -57,19 +57,25 @@ body {
 }
 
 .folder-row .nav-item {
-  padding-right: 40px;
+  padding-right: 68px;
 }
-.folder-delete {
+.folder-actions {
+  transition: opacity 0.15s ease;
+}
+.folder-action {
   color: var(--text-sub);
-  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
-.folder-delete:hover,
-.folder-delete:focus-visible {
+.folder-action:hover,
+.folder-action:focus-visible {
   background: var(--surface);
+  color: var(--accent);
+}
+.folder-action[data-action="delete"]:is(:hover, :focus-visible) {
   color: var(--danger);
 }
 @media (hover: hover) and (pointer: fine) {
-  .folder-row:not(:hover):not(:has(:focus-visible)) .folder-delete {
+  .folder-row:not(:hover):not(:has(:focus-visible)) .folder-actions {
     opacity: 0;
     pointer-events: none;
   }

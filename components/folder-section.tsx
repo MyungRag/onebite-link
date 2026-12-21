@@ -1,26 +1,31 @@
 "use client";
 
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { useFolderChanges } from "@/lib/local-folders";
+import type { Bookmark } from "@/lib/types";
 import LinkSection from "./link-section";
 
 type FolderSectionProps = {
   id: number | string;
-  children?: ReactNode;
+  initialName?: string;
+  bookmarks?: Bookmark[];
 };
 
-export default function FolderSection({ id, children }: FolderSectionProps) {
+export default function FolderSection({ id, initialName, bookmarks = [] }: FolderSectionProps) {
   const changes = useFolderChanges();
-  if (!changes) return children ?? null;
+  const name = typeof id === "number"
+    ? changes?.renamed[id] ?? initialName
+    : changes?.added.find((folder) => folder.id === id)?.name;
 
-  if (typeof id === "number") {
-    if (changes.deletedIds.includes(id)) redirect("/");
-    return children;
+  useEffect(() => {
+    if (name) document.title = `${name} | 한입 링크`;
+  }, [name]);
+
+  if (!changes && !name) return null;
+  if (!name || (typeof id === "number" && changes?.deletedIds.includes(id))) {
+    redirect("/");
   }
 
-  const folder = changes.added.find((folder) => folder.id === id);
-  if (!folder) redirect("/");
-
-  return <LinkSection title={folder.name} bookmarks={[]} />;
+  return <LinkSection title={name} bookmarks={bookmarks} />;
 }
