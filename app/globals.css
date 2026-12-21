@@ -66,6 +66,15 @@ body {
   cursor: not-allowed;
 }
 
+.btn-secondary {
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: background-color 0.15s ease;
+}
+.btn-secondary:hover {
+  background: var(--hover-bg);
+}
+
 .link-accent {
   color: var(--accent);
   text-decoration: none;
