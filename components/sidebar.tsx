@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { deleteFolder, renameFolder, useFolders } from "@/lib/local-folders";
 import type { Folder } from "@/lib/types";
-import DeleteFolderDialog from "./delete-folder-dialog";
+import DeleteDialog from "./delete-dialog";
 import FolderActions, { type FolderAction } from "./folder-actions";
 import FolderNameDialog from "./folder-name-dialog";
 import SidebarItem from "./sidebar-item";
@@ -53,11 +53,14 @@ export default function Sidebar({ folders }: SidebarProps) {
         />
       )}
       {pendingFolder && pending?.type === "delete" && (
-        <DeleteFolderDialog
+        <DeleteDialog
+          kind="폴더"
           name={pendingFolder.name}
           onConfirm={() => deleteFolder(pendingFolder.id)}
           onClose={() => setPending(null)}
-        />
+        >
+          폴더 안의 링크는 All에서 계속 볼 수 있습니다.
+        </DeleteDialog>
       )}
     </aside>
   );

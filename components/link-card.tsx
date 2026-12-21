@@ -2,13 +2,44 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { deleteBookmark } from "@/lib/local-bookmarks";
 import type { Bookmark } from "@/lib/types";
+import DeleteDialog from "./delete-dialog";
+import ItemActionButton from "./item-action-button";
 
 type LinkCardProps = {
   bookmark: Bookmark;
 };
 
 export default function LinkCard({ bookmark }: LinkCardProps) {
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <div className="link-card relative h-full">
+      <BookmarkLink bookmark={bookmark} />
+      <ItemActionButton
+        action="delete"
+        name={bookmark.title}
+        label="링크 삭제"
+        className="link-delete absolute top-2 right-2 size-8 border border-[var(--border)] bg-[var(--surface)]"
+        onClick={() => setConfirming(true)}
+      />
+      {confirming && (
+        <DeleteDialog
+          kind="링크"
+          name={bookmark.title}
+          onConfirm={() => deleteBookmark(bookmark.id)}
+          onClose={() => setConfirming(false)}
+        >
+          <p className="mb-2 line-clamp-2 wrap-anywhere">{bookmark.url}</p>
+          <p>All과 폴더에서 함께 삭제됩니다.</p>
+        </DeleteDialog>
+      )}
+    </div>
+  );
+}
+
+function BookmarkLink({ bookmark }: LinkCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const thumbnail = !imageFailed && bookmark.thumbnail;
   const hostname = new URL(bookmark.url).hostname.replace(/^www\./, "");
@@ -21,7 +52,7 @@ export default function LinkCard({ bookmark }: LinkCardProps) {
       className="card-hover flex h-full gap-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-4"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex min-h-8 items-center gap-3">
+        <div className={`flex min-h-8 items-center gap-3 ${thumbnail ? "" : "pr-8"}`}>
           {!thumbnail && (
             <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--hover-bg)] text-sm font-semibold text-[var(--text)]">
               {bookmark.title.charAt(0)}

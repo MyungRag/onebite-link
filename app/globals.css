@@ -40,7 +40,7 @@ body {
 .card-hover {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.card-hover:hover {
+.link-card:hover .card-hover {
   background: var(--bg);
 }
 
@@ -62,20 +62,21 @@ body {
 .folder-actions {
   transition: opacity 0.15s ease;
 }
-.folder-action {
+.item-action {
   color: var(--text-sub);
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
-.folder-action:hover,
-.folder-action:focus-visible {
+.item-action:hover,
+.item-action:focus-visible {
   background: var(--surface);
   color: var(--accent);
 }
-.folder-action[data-action="delete"]:is(:hover, :focus-visible) {
+.item-action[data-action="delete"]:is(:hover, :focus-visible) {
   color: var(--danger);
 }
 @media (hover: hover) and (pointer: fine) {
-  .folder-row:not(:hover):not(:has(:focus-visible)) .folder-actions {
+  .folder-row:not(:hover):not(:has(:focus-visible)) .folder-actions,
+  .link-card:not(:hover):not(:has(:focus-visible)) .link-delete {
     opacity: 0;
     pointer-events: none;
   }
