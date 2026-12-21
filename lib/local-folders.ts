@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { saveStoredValue, useStoredValue } from "./local-storage";
 import type { Folder } from "./types";
 
 type LocalFolder = {
@@ -15,23 +15,6 @@ type FolderChanges = {
 };
 
 const storageKey = "onebite-link:folders";
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(storageKey, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(storageKey, onChange);
-  };
-}
-
-function getSnapshot() {
-  try {
-    return localStorage.getItem(storageKey);
-  } catch {
-    return null;
-  }
-}
 
 function parseChanges(value: string | null): FolderChanges {
   const empty = { added: [], deletedIds: [], renamed: {} };
@@ -67,7 +50,7 @@ function parseChanges(value: string | null): FolderChanges {
 }
 
 export function useFolderChanges() {
-  const value = useSyncExternalStore(subscribe, getSnapshot, () => undefined);
+  const value = useStoredValue(storageKey);
   return value === undefined ? undefined : parseChanges(value);
 }
 
@@ -83,16 +66,10 @@ export function useFolders(defaultFolders: Folder[]) {
   ];
 }
 
-function saveChanges(changes: FolderChanges) {
-  localStorage.setItem(storageKey, JSON.stringify(changes));
-  // storage 이벤트는 변경이 일어난 탭에는 전달되지 않는다.
-  window.dispatchEvent(new Event(storageKey));
-}
-
 export function addFolder(name: string) {
   const changes = parseChanges(localStorage.getItem(storageKey));
   changes.added.push({ id: `local-${crypto.randomUUID()}`, name });
-  saveChanges(changes);
+  saveStoredValue(storageKey, changes);
 }
 
 export function renameFolder(id: number | string, name: string) {
@@ -105,7 +82,7 @@ export function renameFolder(id: number | string, name: string) {
     if (!folder) return;
     folder.name = name;
   }
-  saveChanges(changes);
+  saveStoredValue(storageKey, changes);
 }
 
 export function deleteFolder(id: number | string) {
@@ -116,5 +93,5 @@ export function deleteFolder(id: number | string) {
   } else {
     changes.added = changes.added.filter((folder) => folder.id !== id);
   }
-  saveChanges(changes);
+  saveStoredValue(storageKey, changes);
 }

@@ -3,10 +3,14 @@ export type Folder = {
   name: string;
 };
 
-export type Bookmark = {
-  id: number;
+export type LinkMetadata = {
   title: string;
   url: string;
   description: string;
-  folderId: number;
+  thumbnail?: string;
+};
+
+export type Bookmark = LinkMetadata & {
+  id: number | string;
+  folderId: number | string;
 };

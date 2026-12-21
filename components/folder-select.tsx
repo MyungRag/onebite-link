@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import { useFolders } from "@/lib/local-folders";
 import type { Folder } from "@/lib/types";
 
@@ -8,20 +5,21 @@ type FolderSelectProps = {
   id: string;
   name: string;
   folders: Folder[];
+  value: string;
+  onChange: (id: string) => void;
 };
 
-export default function FolderSelect({ id, name, folders }: FolderSelectProps) {
+export default function FolderSelect({ id, name, folders, value, onChange }: FolderSelectProps) {
   const availableFolders = useFolders(folders);
-  const [selectedId, setSelectedId] = useState("");
-  const hasSelection = availableFolders.some((folder) => String(folder.id) === selectedId);
+  const hasSelection = availableFolders.some((folder) => String(folder.id) === value);
 
   return (
     <select
       id={id}
       name={name}
       required
-      value={hasSelection ? selectedId : ""}
-      onChange={(event) => setSelectedId(event.target.value)}
+      value={hasSelection ? value : ""}
+      onChange={(event) => onChange(event.target.value)}
       className="input-field select-field w-full rounded-[6px] px-3 py-2 text-base"
     >
       <option value="" disabled>

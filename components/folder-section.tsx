@@ -27,5 +27,5 @@ export default function FolderSection({ id, initialName, bookmarks = [] }: Folde
     redirect("/");
   }
 
-  return <LinkSection title={name} bookmarks={bookmarks} />;
+  return <LinkSection title={name} bookmarks={bookmarks} folderId={id} />;
 }
