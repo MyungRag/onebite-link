@@ -21,7 +21,3 @@ export const bookmarks: Bookmark[] = [
 export function getFolder(id: number): Folder | undefined {
   return folders.find((folder) => folder.id === id);
 }
-
-export function getBookmarksByFolder(folderId: number): Bookmark[] {
-  return bookmarks.filter((bookmark) => bookmark.folderId === folderId);
-}

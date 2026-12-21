@@ -9,10 +9,10 @@ import LinkSection from "./link-section";
 type FolderSectionProps = {
   id: number | string;
   initialName?: string;
-  bookmarks?: Bookmark[];
+  bookmarks: Bookmark[];
 };
 
-export default function FolderSection({ id, initialName, bookmarks = [] }: FolderSectionProps) {
+export default function FolderSection({ id, initialName, bookmarks }: FolderSectionProps) {
   const changes = useFolderChanges();
   const name = typeof id === "number"
     ? changes?.renamed[id] ?? initialName
