@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LinkSection from "@/components/link-section";
-import LocalFolderSection from "@/components/local-folder-section";
+import FolderSection from "@/components/folder-section";
 import { folders, getBookmarksByFolder, getFolder } from "@/lib/mock-data";
 
 export async function generateStaticParams() {
@@ -19,7 +19,7 @@ export async function generateMetadata({
 export default async function FolderPage({ params }: PageProps<"/folder/[id]">) {
   const { id } = await params;
   if (id.startsWith("local-")) {
-    return <LocalFolderSection id={id} />;
+    return <FolderSection id={id} />;
   }
 
   const folder = getFolder(Number(id));
@@ -27,5 +27,9 @@ export default async function FolderPage({ params }: PageProps<"/folder/[id]">) 
     notFound();
   }
 
-  return <LinkSection title={folder.name} bookmarks={getBookmarksByFolder(folder.id)} />;
+  return (
+    <FolderSection id={folder.id}>
+      <LinkSection title={folder.name} bookmarks={getBookmarksByFolder(folder.id)} />
+    </FolderSection>
+  );
 }

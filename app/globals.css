@@ -17,6 +17,8 @@
   --accent-hover: #1a7aa8;
   --hover-bg: #f1f1ef;
   --error: #eb5757;
+  --danger: #c53737;
+  --danger-hover: #a92d2d;
   --success: #4dab9a;
 }
 
@@ -45,12 +47,32 @@ body {
 .nav-item {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.nav-item:hover {
+.nav-item:hover,
+.folder-row:hover .nav-item {
   background: var(--hover-bg);
 }
 .nav-item[aria-current="page"] {
   background: var(--hover-bg);
   font-weight: 600;
+}
+
+.folder-row .nav-item {
+  padding-right: 40px;
+}
+.folder-delete {
+  color: var(--text-sub);
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.folder-delete:hover,
+.folder-delete:focus-visible {
+  background: var(--surface);
+  color: var(--danger);
+}
+@media (hover: hover) and (pointer: fine) {
+  .folder-row:not(:hover):not(:has(:focus-visible)) .folder-delete {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .btn-primary {
@@ -73,6 +95,15 @@ body {
 }
 .btn-secondary:hover {
   background: var(--hover-bg);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--surface);
+  transition: background-color 0.15s ease;
+}
+.btn-danger:hover {
+  background: var(--danger-hover);
 }
 
 .link-accent {
