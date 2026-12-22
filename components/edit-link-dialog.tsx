@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
-import { updateBookmark } from "@/lib/local-bookmarks";
-import { useFolders } from "@/lib/local-folders";
-import { folders } from "@/lib/mock-data";
+import { bookmarkFolderId, updateBookmark } from "@/lib/local-bookmarks";
 import type { Bookmark } from "@/lib/types";
+import { useFolders } from "./folder-provider";
 import FolderSelect from "./folder-select";
 import FormField from "./form-field";
 
@@ -19,7 +18,10 @@ export default function EditLinkDialog({ bookmark, onClose }: EditLinkDialogProp
   const [title, setTitle] = useState(bookmark.title);
   const [description, setDescription] = useState(bookmark.description);
   const [error, setError] = useState("");
-  const availableFolders = useFolders(folders);
+  const availableFolders = (useFolders() ?? []).map(({ id, name }) => ({
+    id: bookmarkFolderId(id),
+    name,
+  }));
   // 폴더가 삭제되어 All에만 남은 링크도 제목과 설명을 수정할 수 있다.
   const options = availableFolders.some((folder) => folder.id === bookmark.folderId)
     ? availableFolders

@@ -2,16 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { addBookmark, isLinkMetadata } from "@/lib/local-bookmarks";
-import { useFolders } from "@/lib/local-folders";
-import type { Folder, LinkMetadata } from "@/lib/types";
+import { addBookmark, bookmarkFolderId, isLinkMetadata } from "@/lib/local-bookmarks";
+import type { LinkMetadata } from "@/lib/types";
+import { useFolders } from "./folder-provider";
 import FolderSelect from "./folder-select";
 import FormField from "./form-field";
 import UrlInput from "./url-input";
-
-type NewLinkFormProps = {
-  folders: Folder[];
-};
 
 async function fetchMetadata(url: string, signal: AbortSignal): Promise<LinkMetadata | { error: string }> {
   try {
@@ -30,9 +26,9 @@ async function fetchMetadata(url: string, signal: AbortSignal): Promise<LinkMeta
   return { error: "링크 정보를 가져오지 못했습니다. 다시 시도해 주세요." };
 }
 
-export default function NewLinkForm({ folders }: NewLinkFormProps) {
+export default function NewLinkForm() {
   const router = useRouter();
-  const availableFolders = useFolders(folders);
+  const availableFolders = useFolders() ?? [];
   const [request, setRequest] = useState<AbortController | null>(null);
   const [folderId, setFolderId] = useState("");
   const [error, setError] = useState("");
@@ -65,7 +61,7 @@ export default function NewLinkForm({ folders }: NewLinkFormProps) {
       return;
     }
     try {
-      addBookmark(metadata, folder.id);
+      addBookmark(metadata, bookmarkFolderId(folder.id));
     } catch {
       setError("링크를 저장하지 못했습니다. 브라우저의 저장 공간과 설정을 확인해 주세요.");
       return;

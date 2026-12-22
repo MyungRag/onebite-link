@@ -8,6 +8,11 @@ const storageKey = "onebite-link:bookmarks";
 const defaultChangesKey = "onebite-link:bookmark-changes";
 const legacyDeletedIdsKey = "onebite-link:deleted-bookmark-ids";
 
+// 기존 예시 폴더의 숫자 ID와 새 DB 폴더를 구분한다.
+export function bookmarkFolderId(id: number) {
+  return `folder-${id}`;
+}
+
 function isWebUrl(value: unknown) {
   return typeof value === "string" && /^https?:\/\//i.test(value) && URL.canParse(value);
 }

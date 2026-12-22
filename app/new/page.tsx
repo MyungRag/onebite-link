@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import NewLinkForm from "@/components/new-link-form";
-import { folders } from "@/lib/mock-data";
 
 export const metadata: Metadata = {
   title: "새 링크 | 한입 링크",
@@ -15,7 +15,9 @@ export default function NewLinkPage() {
           저장할 링크 주소를 입력하고 폴더를 골라 주세요.
         </p>
       </div>
-      <NewLinkForm folders={folders} />
+      <Suspense fallback={<p role="status">폴더를 불러오는 중입니다.</p>}>
+        <NewLinkForm />
+      </Suspense>
     </section>
   );
 }

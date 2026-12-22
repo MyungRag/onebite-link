@@ -1,26 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { deleteFolder, renameFolder, useFolders } from "@/lib/local-folders";
-import type { Folder } from "@/lib/types";
+import { deleteFolder, renameFolder } from "@/lib/local-folders";
 import DeleteDialog from "./delete-dialog";
 import FolderActions, { type FolderAction } from "./folder-actions";
 import FolderNameDialog from "./folder-name-dialog";
+import { useFolders } from "./folder-provider";
 import SidebarItem from "./sidebar-item";
 
-type SidebarProps = {
-  folders: Folder[];
-};
-
 type PendingAction = {
-  id: number | string;
+  id: number;
   type: FolderAction;
 };
 
-export default function Sidebar({ folders }: SidebarProps) {
-  const availableFolders = useFolders(folders);
+export default function Sidebar() {
+  const folders = useFolders();
   const [pending, setPending] = useState<PendingAction | null>(null);
-  const pendingFolder = availableFolders.find((folder) => folder.id === pending?.id);
+  const pendingFolder = folders?.find((folder) => folder.id === pending?.id);
 
   return (
     <aside className="w-60 shrink-0 border-r border-[var(--border)] bg-[var(--bg)] px-2 py-4">
@@ -28,8 +24,13 @@ export default function Sidebar({ folders }: SidebarProps) {
         <SidebarItem label="All" href="/" icon="🗂️" />
         <div className="flex flex-col gap-1">
           <h2 className="px-3 text-xs font-semibold text-[var(--text-sub)]">폴더</h2>
+          {!folders && (
+            <p role="alert" className="px-3 py-1.5 text-sm text-[var(--danger)]">
+              폴더 목록을 불러오지 못했습니다.
+            </p>
+          )}
           <ul className="flex flex-col gap-0.5">
-            {availableFolders.map((folder) => (
+            {folders?.map((folder) => (
               <li key={folder.id} className="folder-row relative">
                 <SidebarItem
                   label={folder.name}

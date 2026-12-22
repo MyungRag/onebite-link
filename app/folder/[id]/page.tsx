@@ -1,30 +1,36 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import FolderSection from "@/components/folder-section";
-import { bookmarks, folders, getFolder } from "@/lib/mock-data";
+import { getFolders } from "@/lib/folders";
+import { bookmarks } from "@/lib/mock-data";
 
-export async function generateStaticParams() {
-  return folders.map((folder) => ({ id: String(folder.id) }));
+async function getFolder(id: string) {
+  const folders = await getFolders();
+  return folders && folders.find((folder) => String(folder.id) === id);
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/folder/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const folder = getFolder(Number(id));
+  const folder = await getFolder(id);
   return { title: folder ? `${folder.name} | 한입 링크` : "한입 링크" };
 }
 
-export default async function FolderPage({ params }: PageProps<"/folder/[id]">) {
+async function FolderContent({ params }: Pick<PageProps<"/folder/[id]">, "params">) {
   const { id } = await params;
-  if (id.startsWith("local-")) {
-    return <FolderSection id={id} bookmarks={bookmarks} />;
-  }
+  const folder = await getFolder(id);
+  if (folder === null) return <p role="alert">폴더를 불러오지 못했습니다.</p>;
+  if (!folder) notFound();
 
-  const folder = getFolder(Number(id));
-  if (!folder) {
-    notFound();
-  }
+  return <FolderSection folder={folder} bookmarks={bookmarks} />;
+}
 
-  return <FolderSection id={folder.id} initialName={folder.name} bookmarks={bookmarks} />;
+export default function FolderPage({ params }: PageProps<"/folder/[id]">) {
+  return (
+    <Suspense fallback={<p role="status">폴더를 불러오는 중입니다.</p>}>
+      <FolderContent params={params} />
+    </Suspense>
+  );
 }

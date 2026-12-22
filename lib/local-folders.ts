@@ -1,97 +1,40 @@
 "use client";
 
 import { saveStoredValue, useStoredValue } from "./local-storage";
-import type { Folder } from "./types";
 
-type LocalFolder = {
-  id: string;
-  name: string;
-};
+// 예시 폴더의 ID와 DB의 ID가 겹쳐도 이전 수정·삭제 내역이 적용되지 않도록 분리한다.
+const storageKey = "onebite-link:folder-overrides";
+type FolderChanges = Partial<Record<number, string | null>>;
 
-type FolderChanges = {
-  added: LocalFolder[];
-  deletedIds: number[];
-  renamed: Record<number, string>;
-};
-
-const storageKey = "onebite-link:folders";
-
-function parseChanges(value: string | null): FolderChanges {
-  const empty = { added: [], deletedIds: [], renamed: {} };
-  if (!value) return empty;
+function parseChanges(value: string | null | undefined): FolderChanges {
+  const changes: FolderChanges = {};
+  if (!value) return changes;
 
   try {
-    const data = JSON.parse(value);
-    // 이전 버전은 직접 만든 폴더 배열만 저장했다.
-    const added = Array.isArray(data) ? data : data?.added;
-    const renamed: Record<number, string> = {};
-    for (const [id, name] of Object.entries(data?.renamed ?? {})) {
-      if (Number.isInteger(Number(id)) && typeof name === "string" && name.trim()) {
-        renamed[Number(id)] = name;
+    for (const [id, name] of Object.entries(JSON.parse(value))) {
+      if (Number.isInteger(Number(id)) && (name === null || (typeof name === "string" && name.trim()))) {
+        changes[Number(id)] = name;
       }
     }
-    return {
-      renamed,
-      added: Array.isArray(added)
-        ? added.filter(
-            (folder) =>
-              typeof folder?.id === "string" &&
-              folder.id.startsWith("local-") &&
-              typeof folder.name === "string",
-          )
-        : [],
-      deletedIds: Array.isArray(data?.deletedIds)
-        ? data.deletedIds.filter(Number.isInteger)
-        : [],
-    };
   } catch {
-    return empty;
+    return {};
   }
+  return changes;
 }
 
 export function useFolderChanges() {
-  const value = useStoredValue(storageKey);
-  return value === undefined ? undefined : parseChanges(value);
+  return parseChanges(useStoredValue(storageKey));
 }
 
-export function useFolders(defaultFolders: Folder[]) {
-  const changes = useFolderChanges();
-  if (!changes) return defaultFolders;
-
-  return [
-    ...defaultFolders
-      .filter((folder) => !changes.deletedIds.includes(folder.id))
-      .map((folder) => ({ ...folder, name: changes.renamed[folder.id] ?? folder.name })),
-    ...changes.added,
-  ];
-}
-
-export function addFolder(name: string) {
+export function renameFolder(id: number, name: string) {
   const changes = parseChanges(localStorage.getItem(storageKey));
-  changes.added.push({ id: `local-${crypto.randomUUID()}`, name });
+  if (changes[id] === null) return;
+  changes[id] = name;
   saveStoredValue(storageKey, changes);
 }
 
-export function renameFolder(id: number | string, name: string) {
+export function deleteFolder(id: number) {
   const changes = parseChanges(localStorage.getItem(storageKey));
-  if (typeof id === "number") {
-    if (changes.deletedIds.includes(id)) return;
-    changes.renamed[id] = name;
-  } else {
-    const folder = changes.added.find((folder) => folder.id === id);
-    if (!folder) return;
-    folder.name = name;
-  }
-  saveStoredValue(storageKey, changes);
-}
-
-export function deleteFolder(id: number | string) {
-  const changes = parseChanges(localStorage.getItem(storageKey));
-  if (typeof id === "number") {
-    delete changes.renamed[id];
-    if (!changes.deletedIds.includes(id)) changes.deletedIds.push(id);
-  } else {
-    changes.added = changes.added.filter((folder) => folder.id !== id);
-  }
+  changes[id] = null;
   saveStoredValue(storageKey, changes);
 }

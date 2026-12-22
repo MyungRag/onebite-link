@@ -1,11 +1,4 @@
-import type { Bookmark, Folder } from "./types";
-
-export const folders: Folder[] = [
-  { id: 1, name: "개발" },
-  { id: 2, name: "디자인" },
-  { id: 3, name: "읽을거리" },
-  { id: 4, name: "도구" },
-];
+import type { Bookmark } from "./types";
 
 export const bookmarks: Bookmark[] = [
   { id: 1, title: "Next.js", url: "https://nextjs.org", description: "React 기반 풀스택 웹 프레임워크", folderId: 1 },
@@ -17,7 +10,3 @@ export const bookmarks: Bookmark[] = [
   { id: 7, title: "GitHub", url: "https://github.com", description: "코드 호스팅과 협업 플랫폼", folderId: 4 },
   { id: 8, title: "Vercel", url: "https://vercel.com", description: "프런트엔드 배포 플랫폼", folderId: 4 },
 ];
-
-export function getFolder(id: number): Folder | undefined {
-  return folders.find((folder) => folder.id === id);
-}
