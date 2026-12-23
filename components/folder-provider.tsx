@@ -24,7 +24,5 @@ export function useFolders() {
   const changes = useFolderChanges();
   if (!rows) return null;
 
-  return rows
-    .filter(({ id }) => changes[id] !== null)
-    .map((folder) => ({ ...folder, name: changes[folder.id] ?? folder.name }));
+  return rows.filter(({ id }) => changes[id] !== null);
 }

@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteFolder, renameFolder } from "@/lib/local-folders";
+import { deleteFolder } from "@/lib/local-folders";
+import { createClient } from "@/utils/supabase/client";
 import DeleteDialog from "./delete-dialog";
 import FolderActions, { type FolderAction } from "./folder-actions";
 import FolderNameDialog from "./folder-name-dialog";
@@ -14,9 +16,22 @@ type PendingAction = {
 };
 
 export default function Sidebar() {
+  const router = useRouter();
   const folders = useFolders();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const pendingFolder = folders?.find((folder) => folder.id === pending?.id);
+
+  async function renameFolder(id: number, name: string) {
+    // 수정된 행이 없으면(이미 삭제된 폴더 등) single()이 오류를 반환한다.
+    const { error } = await createClient()
+      .from("folders")
+      .update({ name })
+      .eq("id", id)
+      .select("id")
+      .single();
+    if (error) throw error;
+    router.refresh();
+  }
 
   return (
     <aside className="w-60 shrink-0 border-r border-[var(--border)] bg-[var(--bg)] px-2 py-4">

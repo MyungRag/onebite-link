@@ -14,7 +14,7 @@ type FolderSectionProps = {
 
 export default function FolderSection({ folder, bookmarks }: FolderSectionProps) {
   const changes = useFolderChanges();
-  const name = changes[folder.id] ?? folder.name;
+  const { name } = folder;
 
   useEffect(() => {
     if (name) document.title = `${name} | 한입 링크`;
