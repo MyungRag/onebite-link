@@ -4,12 +4,14 @@ type DeleteDialogProps = {
   kind: "폴더" | "링크";
   name: string;
   children: ReactNode;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   onClose: () => void;
 };
 
 export default function DeleteDialog({ kind, name, children, onConfirm, onClose }: DeleteDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const submitting = useRef(false);
+  const [deleting, setDeleting] = useState(false);
   const id = useId();
   const [error, setError] = useState("");
 
@@ -17,14 +19,24 @@ export default function DeleteDialog({ kind, name, children, onConfirm, onClose 
     dialog.current?.showModal();
   }, []);
 
-  function handleDelete() {
+  async function handleDelete() {
+    if (submitting.current) return;
+
+    submitting.current = true;
+    setDeleting(true);
+    setError("");
     try {
-      onConfirm();
+      await onConfirm();
+      dialog.current?.close();
     } catch {
-      setError(`${kind}를 삭제하지 못했습니다. 브라우저의 저장 공간과 설정을 확인해 주세요.`);
-      return;
+      submitting.current = false;
+      setDeleting(false);
+      setError(
+        kind === "폴더"
+          ? "폴더를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요."
+          : "링크를 삭제하지 못했습니다. 브라우저의 저장 공간과 설정을 확인해 주세요.",
+      );
     }
-    dialog.current?.close();
   }
 
   return (
@@ -32,7 +44,10 @@ export default function DeleteDialog({ kind, name, children, onConfirm, onClose 
       ref={dialog}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
-      closedby="any"
+      closedby={deleting ? "none" : "any"}
+      onCancel={(event) => {
+        if (submitting.current) event.preventDefault();
+      }}
       onClose={onClose}
       className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-6 text-[var(--text)] backdrop:bg-black/30"
     >
@@ -51,6 +66,7 @@ export default function DeleteDialog({ kind, name, children, onConfirm, onClose 
       <div className="mt-6 flex justify-end gap-2">
         <button
           type="button"
+          disabled={deleting}
           onClick={() => dialog.current?.close()}
           className="btn-secondary cursor-pointer rounded-[6px] px-4 py-2 text-sm font-medium"
         >
@@ -58,10 +74,11 @@ export default function DeleteDialog({ kind, name, children, onConfirm, onClose 
         </button>
         <button
           type="button"
+          disabled={deleting}
           onClick={handleDelete}
           className="btn-danger cursor-pointer rounded-[6px] px-4 py-2 text-sm font-medium"
         >
-          삭제
+          {deleting ? "삭제 중…" : "삭제"}
         </button>
       </div>
     </dialog>

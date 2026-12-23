@@ -1,8 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteFolder } from "@/lib/local-folders";
 import { createClient } from "@/utils/supabase/client";
 import DeleteDialog from "./delete-dialog";
 import FolderActions, { type FolderAction } from "./folder-actions";
@@ -17,6 +16,7 @@ type PendingAction = {
 
 export default function Sidebar() {
   const router = useRouter();
+  const pathname = usePathname();
   const folders = useFolders();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const pendingFolder = folders?.find((folder) => folder.id === pending?.id);
@@ -30,6 +30,14 @@ export default function Sidebar() {
       .select("id")
       .single();
     if (error) throw error;
+    router.refresh();
+  }
+
+  async function deleteFolder(id: number) {
+    const { error } = await createClient().from("folders").delete().eq("id", id);
+    if (error) throw error;
+    // 삭제한 폴더를 보고 있었다면 더 이상 없는 페이지이므로 All로 이동한다.
+    if (pathname === `/folder/${id}`) router.replace("/");
     router.refresh();
   }
 
