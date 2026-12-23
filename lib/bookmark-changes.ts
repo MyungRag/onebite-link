@@ -1,24 +1,15 @@
 import type { Bookmark } from "./types";
 
 export type BookmarkFields = Pick<Bookmark, "folderId" | "title" | "description">;
-type DefaultChanges = Partial<Record<number, BookmarkFields | null>>;
+type BookmarkChanges = Partial<Record<number, BookmarkFields | null>>;
 
-// 기본 링크는 수정 가능한 필드만 저장하고 삭제한 링크는 null로 표시한다.
-export function parseDefaultChanges(value: string | null | undefined): DefaultChanges {
-  const changes: DefaultChanges = {};
+// 수정 가능한 필드만 저장하고 삭제한 링크는 null로 표시한다.
+export function parseChanges(value: string | null | undefined): BookmarkChanges {
+  const changes: BookmarkChanges = {};
   if (!value) return changes;
 
   try {
-    const data = JSON.parse(value);
-    // 이전 버전은 삭제한 기본 링크의 ID 배열만 저장했다.
-    if (Array.isArray(data)) {
-      for (const id of data) {
-        if (Number.isInteger(id)) changes[id] = null;
-      }
-      return changes;
-    }
-
-    for (const [key, fields] of Object.entries(data ?? {})) {
+    for (const [key, fields] of Object.entries(JSON.parse(value) ?? {})) {
       const id = Number(key);
       if (!Number.isInteger(id)) continue;
       if (fields === null) {
@@ -27,7 +18,7 @@ export function parseDefaultChanges(value: string | null | undefined): DefaultCh
         typeof fields === "object" &&
         "title" in fields && typeof fields.title === "string" &&
         "description" in fields && typeof fields.description === "string" &&
-        "folderId" in fields && (typeof fields.folderId === "string" || typeof fields.folderId === "number")
+        "folderId" in fields && (fields.folderId === null || typeof fields.folderId === "number")
       ) {
         const { folderId, title, description } = fields;
         changes[id] = { folderId, title, description };
@@ -39,16 +30,11 @@ export function parseDefaultChanges(value: string | null | undefined): DefaultCh
   return changes;
 }
 
-export function getVisibleBookmarks(
-  initial: Bookmark[],
-  added: Bookmark[],
-  changes: DefaultChanges,
-  folderId?: Bookmark["folderId"],
-) {
-  // 폴더를 옮긴 기본 링크도 새 위치에서 보이도록 수정 사항을 먼저 반영한다.
-  const bookmarks = [...added];
+export function getVisibleBookmarks(initial: Bookmark[], changes: BookmarkChanges, folderId?: number) {
+  // 폴더를 옮긴 링크도 새 위치에서 보이도록 수정 사항을 먼저 반영한다.
+  const bookmarks: Bookmark[] = [];
   for (const item of initial) {
-    const edit = typeof item.id === "number" ? changes[item.id] : undefined;
+    const edit = changes[item.id];
     if (edit !== null) bookmarks.push(edit ? { ...item, ...edit } : item);
   }
   return folderId === undefined ? bookmarks : bookmarks.filter((item) => item.folderId === folderId);

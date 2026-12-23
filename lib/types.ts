@@ -11,6 +11,6 @@ export type LinkMetadata = {
 };
 
 export type Bookmark = LinkMetadata & {
-  id: number | string;
-  folderId: number | string;
+  id: number;
+  folderId: number | null;
 };

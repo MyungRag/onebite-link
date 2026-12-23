@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
-import { bookmarkFolderId, updateBookmark } from "@/lib/local-bookmarks";
+import { updateBookmark } from "@/lib/local-bookmarks";
 import type { Bookmark } from "@/lib/types";
 import { useFolders } from "./folder-provider";
 import FolderSelect from "./folder-select";
 import FormField from "./form-field";
+
+const noFolder = "none";
 
 type EditLinkDialogProps = {
   bookmark: Bookmark;
@@ -14,23 +16,22 @@ export default function EditLinkDialog({ bookmark, onClose }: EditLinkDialogProp
   const dialog = useRef<HTMLDialogElement>(null);
   const titleInput = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [folderId, setFolderId] = useState(String(bookmark.folderId));
+  const availableFolders = useFolders() ?? [];
+  const hasFolder = availableFolders.some((folder) => folder.id === bookmark.folderId);
+  const [folderId, setFolderId] = useState(hasFolder ? String(bookmark.folderId) : noFolder);
   const [title, setTitle] = useState(bookmark.title);
   const [description, setDescription] = useState(bookmark.description);
   const [error, setError] = useState("");
-  const availableFolders = (useFolders() ?? []).map(({ id, name }) => ({
-    id: bookmarkFolderId(id),
-    name,
-  }));
   // 폴더가 삭제되어 All에만 남은 링크도 제목과 설명을 수정할 수 있다.
-  const options = availableFolders.some((folder) => folder.id === bookmark.folderId)
+  const options = hasFolder
     ? availableFolders
-    : [{ id: bookmark.folderId, name: "폴더 없음" }, ...availableFolders];
+    : [{ id: noFolder, name: "폴더 없음" }, ...availableFolders];
   const selected = options.find((folder) => String(folder.id) === folderId);
+  const selectedFolderId = typeof selected?.id === "number" ? selected.id : bookmark.folderId;
   const cleanTitle = title.trim();
   const cleanDescription = description.trim();
   const changed =
-    selected?.id !== bookmark.folderId ||
+    selectedFolderId !== bookmark.folderId ||
     cleanTitle !== bookmark.title ||
     cleanDescription !== bookmark.description;
   const canSave = selected !== undefined && cleanTitle !== "" && changed;
@@ -46,7 +47,7 @@ export default function EditLinkDialog({ bookmark, onClose }: EditLinkDialogProp
 
     try {
       updateBookmark(bookmark.id, {
-        folderId: selected.id,
+        folderId: selectedFolderId,
         title: cleanTitle,
         description: cleanDescription,
       });

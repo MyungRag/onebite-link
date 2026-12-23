@@ -7,7 +7,7 @@ import LinkGrid from "./link-grid";
 type LinkSectionProps = {
   title: string;
   bookmarks: Bookmark[];
-  folderId?: Bookmark["folderId"];
+  folderId?: number;
 };
 
 export default function LinkSection({ title, bookmarks: initial, folderId }: LinkSectionProps) {

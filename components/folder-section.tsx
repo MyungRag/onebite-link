@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { bookmarkFolderId } from "@/lib/local-bookmarks";
 import type { Bookmark, Folder } from "@/lib/types";
 import LinkSection from "./link-section";
 
@@ -17,5 +16,5 @@ export default function FolderSection({ folder, bookmarks }: FolderSectionProps)
     if (name) document.title = `${name} | 한입 링크`;
   }, [name]);
 
-  return <LinkSection title={name} bookmarks={bookmarks} folderId={bookmarkFolderId(folder.id)} />;
+  return <LinkSection title={name} bookmarks={bookmarks} folderId={folder.id} />;
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type SubmitEvent } from "react";
-import { addBookmark, bookmarkFolderId, isLinkMetadata } from "@/lib/local-bookmarks";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { isLinkMetadata } from "@/lib/link-metadata";
 import type { LinkMetadata } from "@/lib/types";
+import { createClient } from "@/utils/supabase/client";
 import { useFolders } from "./folder-provider";
 import FolderSelect from "./folder-select";
 import FormField from "./form-field";
@@ -26,9 +27,25 @@ async function fetchMetadata(url: string, signal: AbortSignal): Promise<LinkMeta
   return { error: "링크 정보를 가져오지 못했습니다. 다시 시도해 주세요." };
 }
 
+async function saveLink({ url, title, description, thumbnail }: LinkMetadata, folderId: number) {
+  const { error } = await createClient().from("links").insert({
+    url,
+    title,
+    description,
+    thumbnail_url: thumbnail ?? null,
+    folder_id: folderId,
+  });
+  if (!error) return null;
+  // 외래 키 위반은 저장하는 사이에 폴더가 삭제된 경우다.
+  return error.code === "23503"
+    ? "선택한 폴더가 삭제되었습니다. 다른 폴더를 선택해 주세요."
+    : "링크를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
 export default function NewLinkForm() {
   const router = useRouter();
   const availableFolders = useFolders() ?? [];
+  const submitting = useRef(false);
   const [request, setRequest] = useState<AbortController | null>(null);
   const [folderId, setFolderId] = useState("");
   const [error, setError] = useState("");
@@ -37,38 +54,38 @@ export default function NewLinkForm() {
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (request) return;
+    if (submitting.current) return;
 
     const form = event.currentTarget;
     const url = new FormData(form).get("url");
     const folder = availableFolders.find((item) => String(item.id) === folderId);
     if (typeof url !== "string" || !url || !folder) return;
 
+    submitting.current = true;
     setError("");
     const controller = new AbortController();
     setRequest(controller);
     const metadata = await fetchMetadata(url, controller.signal);
+    // 정보를 가져오는 중에 다른 페이지로 이동했다면 저장하지 않는다.
+    const cancelled = controller.signal.aborted;
+    let saveError: string | null = null;
+    if (!cancelled) {
+      saveError = "error" in metadata ? metadata.error : await saveLink(metadata, folder.id);
+    }
+    // 저장하는 중에 이동했다면 이동한 페이지에 머무른다.
+    const left = controller.signal.aborted;
+    submitting.current = false;
     setRequest(null);
-    if (controller.signal.aborted) return;
-    if ("error" in metadata) {
-      setError(metadata.error);
+    if (cancelled) return;
+    if (saveError) {
+      setError(saveError);
       return;
     }
 
-    const select = form.elements.namedItem("folderId");
-    if (!(select instanceof HTMLSelectElement) || select.value !== folderId) {
-      setError("선택한 폴더가 삭제되었습니다. 다른 폴더를 선택해 주세요.");
-      return;
-    }
-    try {
-      addBookmark(metadata, bookmarkFolderId(folder.id));
-    } catch {
-      setError("링크를 저장하지 못했습니다. 브라우저의 저장 공간과 설정을 확인해 주세요.");
-      return;
-    }
     form.reset();
     setFolderId("");
-    router.replace(`/folder/${encodeURIComponent(folderId)}`);
+    if (!left) router.replace(`/folder/${folder.id}`);
+    router.refresh();
   }
 
   return (
