@@ -25,7 +25,12 @@ async function FolderContent({ params }: Pick<PageProps<"/folder/[id]">, "params
   if (!folder) notFound();
   if (!bookmarks) return <p role="alert">링크를 불러오지 못했습니다.</p>;
 
-  return <FolderSection folder={folder} bookmarks={bookmarks} />;
+  return (
+    <FolderSection
+      folder={folder}
+      bookmarks={bookmarks.filter((bookmark) => bookmark.folderId === folder.id)}
+    />
+  );
 }
 
 export default function FolderPage({ params }: PageProps<"/folder/[id]">) {

@@ -1,18 +1,12 @@
-"use client";
-
-import { useBookmarks } from "@/lib/local-bookmarks";
 import type { Bookmark } from "@/lib/types";
 import LinkGrid from "./link-grid";
 
 type LinkSectionProps = {
   title: string;
   bookmarks: Bookmark[];
-  folderId?: number;
 };
 
-export default function LinkSection({ title, bookmarks: initial, folderId }: LinkSectionProps) {
-  const bookmarks = useBookmarks(initial, folderId);
-
+export default function LinkSection({ title, bookmarks }: LinkSectionProps) {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex items-center gap-3">

@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteBookmark } from "@/lib/local-bookmarks";
 import type { Bookmark } from "@/lib/types";
+import { createClient } from "@/utils/supabase/client";
 import DeleteDialog from "./delete-dialog";
 import EditLinkDialog from "./edit-link-dialog";
 import ItemActionButton from "./item-action-button";
@@ -15,7 +16,14 @@ type LinkCardProps = {
 const actionClassName = "size-8 border border-[var(--border)] bg-[var(--surface)]";
 
 export default function LinkCard({ bookmark }: LinkCardProps) {
+  const router = useRouter();
   const [action, setAction] = useState<"edit" | "delete" | null>(null);
+
+  async function deleteLink() {
+    const { error } = await createClient().from("links").delete().eq("id", bookmark.id);
+    if (error) throw error;
+    router.refresh();
+  }
 
   return (
     <div className="link-card relative h-full">
@@ -43,7 +51,7 @@ export default function LinkCard({ bookmark }: LinkCardProps) {
         <DeleteDialog
           kind="링크"
           name={bookmark.title}
-          onConfirm={() => deleteBookmark(bookmark.id)}
+          onConfirm={deleteLink}
           onClose={() => setAction(null)}
         >
           <p className="mb-2 line-clamp-2 wrap-anywhere">{bookmark.url}</p>

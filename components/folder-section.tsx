@@ -16,5 +16,5 @@ export default function FolderSection({ folder, bookmarks }: FolderSectionProps)
     if (name) document.title = `${name} | 한입 링크`;
   }, [name]);
 
-  return <LinkSection title={name} bookmarks={bookmarks} folderId={folder.id} />;
+  return <LinkSection title={name} bookmarks={bookmarks} />;
 }

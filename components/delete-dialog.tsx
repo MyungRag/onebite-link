@@ -4,7 +4,7 @@ type DeleteDialogProps = {
   kind: "폴더" | "링크";
   name: string;
   children: ReactNode;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => Promise<void>;
   onClose: () => void;
 };
 
@@ -31,11 +31,7 @@ export default function DeleteDialog({ kind, name, children, onConfirm, onClose 
     } catch {
       submitting.current = false;
       setDeleting(false);
-      setError(
-        kind === "폴더"
-          ? "폴더를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요."
-          : "링크를 삭제하지 못했습니다. 브라우저의 저장 공간과 설정을 확인해 주세요.",
-      );
+      setError(`${kind}를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.`);
     }
   }
 
