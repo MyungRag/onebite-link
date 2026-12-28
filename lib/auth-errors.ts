@@ -11,6 +11,19 @@ const signUpErrors: Record<string, string> = {
   email_provider_disabled: "현재 회원가입을 할 수 없습니다.",
 };
 
+const signInErrors: Record<string, string> = {
+  invalid_credentials: "이메일 또는 비밀번호가 올바르지 않습니다.",
+  validation_failed: "이메일 형식이 올바르지 않습니다.",
+  email_not_confirmed: "이메일 인증이 완료되지 않았습니다. 받은 메일에서 인증을 완료해 주세요.",
+  user_banned: "사용이 정지된 계정입니다.",
+  over_request_rate_limit: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+  email_provider_disabled: "현재 로그인할 수 없습니다.",
+};
+
 export function signUpErrorMessage(code?: string) {
   return (code && signUpErrors[code]) || "회원가입하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+export function signInErrorMessage(code?: string) {
+  return (code && signInErrors[code]) || "로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }

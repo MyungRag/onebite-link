@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useRef, useState, type SubmitEvent } from "react";
 import FormField from "./form-field";
+import Toast from "./toast";
 
 type AuthFormProps = {
   // 이동한 뒤에도 이전 페이지가 숨겨진 채 남으므로 입력칸의 ID를 폼마다 구분한다.
@@ -16,34 +18,42 @@ type AuthFormProps = {
     placeholder: string;
   }[];
   footer: { text: string; label: string; href: "/login" | "/signup" };
-  // 성공하면 true를 반환한다. 없으면 버튼은 아무 동작도 하지 않는다.
-  onSubmit?: (data: FormData) => Promise<boolean>;
+  // 실패하면 화면에 표시할 오류 메시지를, 성공하면 null을 반환한다.
+  onSubmit: (data: FormData) => Promise<string | null>;
 };
 
 export default function AuthForm({ id, title, fields, footer, onSubmit }: AuthFormProps) {
+  const router = useRouter();
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
   const [filled, setFilled] = useState(false);
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!onSubmit || !filled || submitting.current) return;
+    if (!filled || submitting.current) return;
 
     const form = event.currentTarget;
     submitting.current = true;
     setSaving(true);
-    const succeeded = await onSubmit(new FormData(form));
+    setToast(null);
+    const error = await onSubmit(new FormData(form));
     submitting.current = false;
     setSaving(false);
-    if (succeeded) {
-      // 이동한 뒤에도 페이지가 숨겨진 채 남으므로 입력한 비밀번호를 지운다.
-      form.reset();
-      setFilled(false);
+    if (error) {
+      setToast({ id: Date.now(), message: error });
+      return;
     }
+    router.replace("/");
+    // 이동한 뒤에도 페이지가 숨겨진 채 남으므로 입력한 비밀번호를 지운다.
+    form.reset();
+    setFilled(false);
   }
 
   return (
     <>
+      {toast && <Toast key={toast.id} message={toast.message} onClose={closeToast} />}
       <h1 className="sr-only">{title}</h1>
       <form
         noValidate
@@ -66,8 +76,8 @@ export default function AuthForm({ id, title, fields, footer, onSubmit }: AuthFo
           </FormField>
         ))}
         <button
-          type={onSubmit ? "submit" : "button"}
-          disabled={!!onSubmit && (!filled || saving)}
+          type="submit"
+          disabled={!filled || saving}
           className="btn-primary mt-2 cursor-pointer rounded-[6px] px-4 py-2 text-sm font-medium"
         >
           {saving ? "처리 중…" : title}
