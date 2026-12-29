@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type SubmitEvent } from "react";
 import FormField from "./form-field";
 import Toast from "./toast";
@@ -23,7 +22,6 @@ type AuthFormProps = {
 };
 
 export default function AuthForm({ id, title, fields, footer, onSubmit }: AuthFormProps) {
-  const router = useRouter();
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
   const [filled, setFilled] = useState(false);
@@ -34,21 +32,18 @@ export default function AuthForm({ id, title, fields, footer, onSubmit }: AuthFo
     event.preventDefault();
     if (!filled || submitting.current) return;
 
-    const form = event.currentTarget;
     submitting.current = true;
     setSaving(true);
     setToast(null);
-    const error = await onSubmit(new FormData(form));
-    submitting.current = false;
-    setSaving(false);
-    if (error) {
-      setToast({ id: Date.now(), message: error });
+    const error = await onSubmit(new FormData(event.currentTarget));
+    if (!error) {
+      // 로그인 전에 미리 불러온 인덱스 페이지는 로그인 페이지로 리다이렉트된 결과라서 새로 불러온다.
+      window.location.replace("/");
       return;
     }
-    router.replace("/");
-    // 이동한 뒤에도 페이지가 숨겨진 채 남으므로 입력한 비밀번호를 지운다.
-    form.reset();
-    setFilled(false);
+    submitting.current = false;
+    setSaving(false);
+    setToast({ id: Date.now(), message: error });
   }
 
   return (
