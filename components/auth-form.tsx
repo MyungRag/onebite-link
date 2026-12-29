@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState, type SubmitEvent } from "react";
+import { useCallback, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import FormField from "./form-field";
 import Toast from "./toast";
 
@@ -23,6 +23,8 @@ type AuthFormProps = {
   onSubmit: (data: FormData) => Promise<string | null>;
   // 성공하면 실행한다. 지정하지 않으면 인덱스 페이지로 이동한다.
   onSuccess?: () => void;
+  // 제출 버튼 바로 아래에 표시한다.
+  children?: ReactNode;
 };
 
 export default function AuthForm({
@@ -33,6 +35,7 @@ export default function AuthForm({
   footer = [],
   onSubmit,
   onSuccess,
+  children,
 }: AuthFormProps) {
   const submitting = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -90,6 +93,7 @@ export default function AuthForm({
         >
           {saving ? "처리 중…" : submitLabel}
         </button>
+        {children}
       </form>
       {footer.map(({ text, label, href }) => (
         <p key={href} className="mt-4 text-center text-sm leading-[1.4] text-[var(--text-sub)]">

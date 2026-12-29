@@ -105,6 +105,13 @@ body {
   background: var(--hover-bg);
 }
 
+.btn-kakao {
+  transition: opacity 0.15s ease;
+}
+.btn-kakao:hover {
+  opacity: 0.85;
+}
+
 .btn-danger {
   background: var(--danger);
   color: var(--surface);

@@ -3,6 +3,7 @@
 import { signInErrorMessage } from "@/lib/auth-errors";
 import { createClient } from "@/utils/supabase/client";
 import AuthForm from "./auth-form";
+import KakaoLoginButton from "./kakao-login-button";
 
 async function signIn(form: FormData) {
   try {
@@ -30,6 +31,8 @@ export default function LoginForm() {
         { text: "아직 계정이 없으신가요?", label: "회원가입", href: "/signup" },
       ]}
       onSubmit={signIn}
-    />
+    >
+      <KakaoLoginButton />
+    </AuthForm>
   );
 }

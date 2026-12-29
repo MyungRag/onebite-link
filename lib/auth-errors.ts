@@ -18,6 +18,8 @@ const signInErrors: Record<string, string> = {
   user_banned: "사용이 정지된 계정입니다.",
   over_request_rate_limit: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   email_provider_disabled: "현재 로그인할 수 없습니다.",
+  kakao_cancelled: "카카오 로그인이 취소됐습니다.",
+  kakao_failed: "카카오로 로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
 };
 
 const resetEmailErrors: Record<string, string> = {
