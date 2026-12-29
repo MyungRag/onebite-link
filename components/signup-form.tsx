@@ -30,7 +30,7 @@ export default function SignupForm() {
         { name: "password", label: "비밀번호", type: "password", autoComplete: "new-password", placeholder: "비밀번호를 입력하세요" },
         { name: "passwordConfirm", label: "비밀번호 확인", type: "password", autoComplete: "new-password", placeholder: "비밀번호를 다시 입력하세요" },
       ]}
-      footer={{ text: "이미 계정이 있으신가요?", label: "로그인", href: "/login" }}
+      footer={[{ text: "이미 계정이 있으신가요?", label: "로그인", href: "/login" }]}
       onSubmit={signUp}
     />
   );
